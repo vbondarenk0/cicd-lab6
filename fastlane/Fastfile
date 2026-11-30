@@ -1,0 +1,22 @@
+default_platform(:android)
+
+platform :android do
+  desc "Increment version code"
+  lane :increment_vc do
+    increment_version_code(gradle_file_path: "./app/build.gradle")
+  end
+
+  desc "Run shell-script from lab 1"
+  lane :lab1 do
+    # sh виконується в каталозі fastlane, тому шлях ../lab1.sh
+    sh("printf 'Валентин\\n20\\n' | sh ../lab1.sh")
+  end
+
+  desc "Build release APK"
+  lane :release do
+    gradle(
+      task: "clean assembleRelease",
+      gradle_path: `which gradle`.strip
+    )
+  end
+end

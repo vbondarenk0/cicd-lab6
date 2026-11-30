@@ -1,0 +1,51 @@
+name: Fastlane
+
+on:
+  workflow_dispatch:
+
+jobs:
+  fastlane:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Install fastlane
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+          bundler-cache: true
+
+      - name: fastlane version
+        run: bundle exec fastlane --version
+
+      - name: Version before
+        run: grep -E "versionCode|versionName" app/build.gradle
+
+      - name: Lane increment_vc
+        run: bundle exec fastlane increment_vc
+
+      - name: Version after
+        run: grep -E "versionCode|versionName" app/build.gradle
+
+      - name: Lane lab1
+        run: bundle exec fastlane lab1
+
+      - name: Lane release
+        run: bundle exec fastlane release
+
+      - name: Release APK
+        run: ls -l app/build/outputs/apk/release/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-release
+          path: app/build/outputs/apk/release/*.apk
